@@ -11,7 +11,7 @@ const canvas = $("world"), hold = $("hold"), motionButton = $("motion");
 const sections = [...document.querySelectorAll("main section")];
 const clamp = THREE.MathUtils.clamp, smooth = THREE.MathUtils.smoothstep, lerp = THREE.MathUtils.lerp;
 const STEP = 22;          // distance between chapters
-const LAST_ARCH = -71;    // the corridor opens to the sky after this
+const LAST_ARCH = -27;    // the corridor opens to the sky after this
 const phone = Math.min(innerWidth, innerHeight) < 600;
 const COUNT = phone ? 16000 : 42000;
 
@@ -142,47 +142,34 @@ for (let z = 0; z > LAST_ARCH; z -= 11) for (const s of [-1, 1]) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 24), shaft); m.position.set(s * 5.4, 10, z + s); m.rotation.set(0, s * .35, s * -.32); scene.add(m);
 }
 
-/* Particle shapes, one per chapter. */
+/* The same light writes every chapter, then becomes the stars. */
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const gauss = () => (rnd() + rnd() + rnd() - 1.5) * .8;
-function nameShape() {
+function word(text, width, centre, height = 5.6) {
   const c = document.createElement("canvas"); c.width = 1400; c.height = 800;
   const x = c.getContext("2d", { willReadFrequently: true });
-  x.font = '700 560px "Aref Ruqaa", serif'; x.direction = "rtl"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("سجاد", 700, 400);
+  x.font = '700 560px "Aref Ruqaa", serif'; x.direction = "rtl"; x.textAlign = "center"; x.textBaseline = "middle"; const fit = Math.min(1, 1240 / x.measureText(text).width); x.font = `700 ${560 * fit}px "Aref Ruqaa", serif`; x.fillText(text, 700, 400);
   const d = x.getImageData(0, 0, 1400, 800).data, pts = [];
   let l = 1400, r = 0, t = 800, b = 0;
   for (let j = 0; j < 800; j += 3) for (let i = 0; i < 1400; i += 3) if (d[(j * 1400 + i) * 4 + 3] > 128) { pts.push([i, j]); l = Math.min(l, i); r = Math.max(r, i); t = Math.min(t, j); b = Math.max(b, j); }
-  const s = 9.4 / (r - l || 1);
-  return () => { const p = pts[Math.floor(rnd() * pts.length)] ?? [700, 400]; return [(p[0] + rnd() * 3 - (l + r) / 2) * s, 5.6 - (p[1] + rnd() * 3 - (t + b) / 2) * s, gauss() * .5]; };
-}
-function palm() {
-  const k = rnd();
-  if (k < .2) { const h = rnd(), a = rnd() * 6.283, ring = .26 + .07 * Math.abs(Math.sin(h * 46)) + (1 - h) ** 4 * .4; return [Math.cos(a) * ring + Math.sin(h * 2) * .35, .2 + h * 6.6, Math.sin(a) * ring]; }
-  if (k < .27) { const a = Math.floor(rnd() * 9) * .7, h = rnd() ** .6; return [Math.cos(a) * h * 3 + gauss() * .1, .1 + (1 - h) * .5, Math.sin(a) * h * 3 + gauss() * .1]; }
-  if (k < .32) { const a = Math.floor(rnd() * 5) * 1.257; return [.35 + Math.cos(a) * .6 + gauss() * .22, 6.1 + gauss() * .5, Math.sin(a) * .6 + gauss() * .22]; }
-  const f = Math.floor(rnd() * 26), a = f * 2.4, up = .25 + ((f * 7) % 11) / 11, u = rnd() ** .75, len = 3.4 + ((f * 5) % 7) * .14;
-  const out = u * len, y = 6.8 + Math.sin(u * 2.3) * up * 1.9 - u * u * (2.7 - up * 1.4);
-  const leaf = (rnd() * 2 - 1) * Math.sin(Math.min(u * 1.12, 1) * 3.1416) * .85, droop = -Math.abs(leaf) * .55;
-  return [.35 + Math.cos(a) * out - Math.sin(a) * leaf, y + droop, Math.sin(a) * out + Math.cos(a) * leaf];
-}
-function database() {
-  const k = rnd(), a = rnd() * 6.283;
-  if (k < .16) { const o = Math.floor(rnd() * 3), R = 4 + o * .35, tilt = .35 + o * .5; return [Math.cos(a) * R, 5 + Math.sin(a) * R * Math.sin(tilt) * .5, Math.sin(a) * R * Math.cos(tilt)]; }
-  const n = Math.floor(rnd() * 3), y = 2.6 + n * 1.9;
-  if (k < .55) { const row = Math.floor(rnd() * 9) / 8; return [Math.cos(a) * 2.5, y + row * 1.35, Math.sin(a) * 2.5]; }
-  const R = Math.ceil(rnd() * 7) / 7 * 2.5; return [Math.cos(a) * R, y + (rnd() < .5 ? 0 : 1.35), Math.sin(a) * R];
-}
-function khatam() {
-  const q = Math.floor(rnd() * 2), scale = [1, .72, .4][Math.floor(rnd() * 3)] * 3.5, e = Math.floor(rnd() * 4), t = rnd() * 2 - 1;
-  const [x, y] = [[t, 1], [1, t], [t, -1], [-1, t]][e], c = Math.cos(q * .7854), s = Math.sin(q * .7854);
-  return [(x * c - y * s) * scale + gauss() * .05, 5.4 + (x * s + y * c) * scale + gauss() * .05, (rnd() < .5 ? -1 : 1) * (.25 + (3.5 - scale) * .25) + gauss() * .06];
+  const s = Math.min(width / (r - l || 1), height / (b - t || 1));
+  return () => { const p = pts[Math.floor(rnd() * pts.length)] ?? [700, 400]; return [(p[0] + rnd() * 3 - (l + r) / 2) * s, centre - (p[1] + rnd() * 3 - (t + b) / 2) * s, gauss() * .5]; };
 }
 function sky() { const a = rnd() * Math.PI, R = 40 + rnd() * 70, h = rnd(); return [Math.cos(a) * R * 1.3, 1 + h * h * 60, -20 - Math.sin(a) * R]; }
 
+// Stars wait outside the corridor from the start.
+{
+  const g = new THREE.BufferGeometry(), n = phone ? 1500 : 3500, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const [x, y, z] = sky(); a.set([x * 1.8, y * 1.6 + 2, z - 130], i * 3); }
+  g.setAttribute("position", new THREE.BufferAttribute(a, 3));
+  const stars = new THREE.Points(g, new THREE.PointsMaterial({ color: "#a9c4f5", size: phone ? 1.6 : 1.4, sizeAttenuation: false, transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(stars);
+}
+
 let points;
 function buildPoints() {
-  const shapes = [nameShape(), palm, database, khatam, sky], g = new THREE.BufferGeometry();
+  const shapes = [word("سجاد", 9.4, 5.6), word("جذوري", 8.6, 8.1, 3.6), word("شغلي", 8.6, 8.1, 3.6), word("الجاي", 8.6, 8.1, 3.6), sky], g = new THREE.BufferGeometry();
   shapes.forEach((shape, k) => {
     const a = new Float32Array(COUNT * 3);
     for (let i = 0; i < COUNT; i++) { const [x, y, z] = shape(); a.set([x, y, z - k * STEP], i * 3); }
@@ -201,7 +188,7 @@ function buildPoints() {
         float k=min(floor(uP),3.),f=uP-k;
         float t=smoothstep(seed.x*.38,.62+seed.x*.38,smoothstep(.12,.9,f));
         vec3 a=pick(k),b=pick(k+1.);
-        a=spin(a,k,k<.5?sin(uTime*.3)*.12:k>2.5?sin(uTime*.25)*.5:uTime*.12);b=spin(b,k+1.,k+1.>3.5?0.:k+1.>2.5?sin(uTime*.25)*.5:uTime*.12);
+        a=spin(a,k,sin(uTime*.3+k)*.12);b=spin(b,k+1.,k+1.>3.5?0.:sin(uTime*.3+k+1.)*.12);
         vec3 p=mix(a,b,t);float mid=sin(t*3.1416);
         p.xy+=vec2(cos(t*7.+seed.y*6.283),sin(t*7.+seed.y*6.283))*mid*(.6+seed.x*2.2);
         p+=flow(p*.8+seed.y*3.)*(.03+mid*.8);
@@ -280,10 +267,9 @@ function draw(now) {
   mouse.sx += (mouse.x - mouse.sx) * ease; mouse.sy += (mouse.y - mouse.sy) * ease;
 
   const wide = innerWidth > innerHeight, k = Math.min(Math.floor(progress), 3), f = progress - k, along = k + smooth(f, 0, 1);
-  const away = smooth(progress, 0, 1) * (1 - smooth(progress, 3.3, 4)), dist = wide ? 15 : 17;
+  const dist = wide ? 15 : 17;
   camera.position.set(mouse.sx * .7 * (still ? 0 : 1) + Math.sin(along * 3.1416) * .8, (wide ? 4.3 : 3.6) + mouse.sy * .35 * (still ? 0 : 1) + Math.sin(time * .4) * .08, dist - along * STEP);
-  // Turn a little so the form sits beside the text on wide screens, above it on phones.
-  camera.lookAt(camera.position.x * .3 + (wide ? away * 3.3 : 0), wide ? 5 : lerp(4.4, 2.2, away), dist - along * STEP - 15);
+  camera.lookAt(camera.position.x * .3, wide ? 5 : 4.4, dist - along * STEP - 15);
   camera.rotation.z += (target - progress) * -.03;
 
   shared.uTime.value = time; shared.uReveal.value = reveal; shared.uFocus.value = along;
