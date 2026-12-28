@@ -41,7 +41,7 @@
 }
 
 /* lvh keeps the scene steady while a phone's address bar slides away. */
-.world { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; }
+.world { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; }
 [data-mode="flat"] .world { visibility: hidden; }
 
 .chapters { position: relative; pointer-events: none; }

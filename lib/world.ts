@@ -27,7 +27,7 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
   const listeners = new AbortController();
   let stopped = false;
   const listen = (target: EventTarget, type: string, handler: (event: Event) => void) =>
-    target.addEventListener(type, handler, { signal: listeners.signal, passive: type === "scroll" });
+    target.addEventListener(type, handler, { signal: listeners.signal, passive: /^(scroll|touch)/.test(type) });
 
   const sections = [...document.querySelectorAll<HTMLElement>("main section")];
   const links = [...document.querySelectorAll<HTMLAnchorElement>("header nav a")];
@@ -204,9 +204,9 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
   g.setAttribute("seed", new THREE.BufferAttribute(Float32Array.from({ length: COUNT * 2 }, rnd), 2));
   const cloud = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { ...shared, uK: { value: 0 }, uF: { value: 0 }, uLast: { value: LAST }, uIn: { value: 0 }, uSize: { value: 1 }, uMouse: { value: new THREE.Vector3(0, -50, 0) } },
+      uniforms: { ...shared, uK: { value: 0 }, uF: { value: 0 }, uLast: { value: LAST }, uIn: { value: 0 }, uSize: { value: 1 }, uMouse: { value: new THREE.Vector3(0, -50, 0) }, uForce: { value: 0 }, uReach: { value: .55 }, uWave: { value: new THREE.Vector4(0, 0, 0, 9) } },
       vertexShader: `
-        attribute vec3 next;attribute vec2 seed;uniform float uTime,uK,uF,uLast,uIn,uSize,uReveal;uniform vec3 uMouse;varying float vA;varying float vHot;
+        attribute vec3 next;attribute vec2 seed;uniform float uTime,uK,uF,uLast,uIn,uSize,uReveal;uniform vec3 uMouse;uniform vec4 uWave;uniform float uForce,uReach;varying float vA;varying float vHot;
         vec3 flow(vec3 p){return vec3(sin(p.y*.55+uTime*.35)+cos(p.z*.4-uTime*.2),sin(p.z*.5+uTime*.3)+cos(p.x*.6+uTime*.25),sin(p.x*.5-uTime*.3)+cos(p.y*.45+uTime*.2));}
         vec3 spin(vec3 p,float k,float a){float z=-k*22.;p.z-=z;float c=cos(a),s=sin(a);p.xz=mat2(c,-s,s,c)*p.xz;p.z+=z;return p;}
         void main(){
@@ -218,7 +218,8 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
           p.xy+=vec2(cos(t*7.+seed.y*6.283),sin(t*7.+seed.y*6.283))*mid*(.6+seed.x*2.2);
           p+=flow(p*.8+seed.y*3.)*(.03+mid*.8);
           p+=(vec3(seed.x-.5,seed.y-.35,fract(seed.x*7.)-.5)*vec3(26.,16.,20.)+flow(p))*(1.-uIn)*(1.-uIn);
-          vec3 d=p-uMouse;float m=exp(-dot(d,d)*.55);p+=normalize(d+.001)*m*1.1;
+          vec3 d=p-uMouse;float m=exp(-dot(d,d)*uReach)*uForce;p+=normalize(d+.001)*m*1.2;
+          vec3 o=p-uWave.xyz;float q=length(o)-uWave.w*10.;float ring=exp(-q*q*1.1)*max(1.-uWave.w/1.4,0.);p+=normalize(o+.001)*ring*1.1;m+=ring*.8;
           p.y=max(p.y,.04);
           vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;
           float big=step(.985,seed.y);
@@ -253,13 +254,23 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
   /* Input */
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let still = reduced.matches, entered = false, holding = false, held = 0, reveal = 0, arrive = 0, progress = 0, time = 0, scrolled = -1e9, last = 0, frame = 0, slow = 0, frames60 = 0;
-  const mouse = { x: 0, y: 0, sx: 0, sy: 0, on: false };
+  // x, y steer the camera; px, py are where the light is pushed. A finger lets go of both when it lifts.
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0, px: 0, py: 0, hx: 0, hy: 0, active: false, touch: false, pressed: false, wave: 9 };
   const down = () => { holding = true; wake(); }, up = () => { holding = false; };
   listen(hold, "pointerdown", down); listen(window, "pointerup", up); listen(window, "pointercancel", up);
   listen(hold, "contextmenu", (e) => e.preventDefault());
   listen(hold, "click", (e) => { if ((e as MouseEvent).detail === 0) enter(); }); // keyboard and assistive technology
   function enter() { if (entered) return; entered = true; held = 1; if (scrollY < 10) sections[1].scrollIntoView({ behavior: still ? "auto" : "smooth" }); wake(); }
-  listen(window, "pointermove", (event) => { const e = event as PointerEvent; if (e.pointerType === "mouse" || e.buttons) { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = 1 - (e.clientY / innerHeight) * 2; mouse.on = true; wake(); } });
+  const point = (at: { clientX: number; clientY: number }) => {
+    const { w, h } = size();
+    mouse.x = mouse.px = (at.clientX / w) * 2 - 1; mouse.y = mouse.py = 1 - (at.clientY / h) * 2; mouse.active = true; wake();
+  };
+  listen(window, "pointermove", (event) => { const e = event as PointerEvent; if (e.pointerType !== "touch") { mouse.touch = false; point(e); } });
+  listen(window, "pointerdown", (event) => { const e = event as PointerEvent; mouse.touch = e.pointerType === "touch"; point(e); mouse.hx = mouse.px; mouse.hy = mouse.py; mouse.pressed = true; });
+  // Browsers stop sending pointer events once a swipe scrolls the page; touch events keep coming.
+  listen(window, "touchmove", (event) => { mouse.touch = true; point((event as TouchEvent).touches[0]); });
+  const release = (event: Event) => { if (!(event as TouchEvent).touches.length) { mouse.active = false; mouse.x = mouse.y = 0; } };
+  listen(window, "touchend", release); listen(window, "touchcancel", release);
   listen(window, "scroll", () => { if (scrollY > 40) entered = true; scrolled = performance.now(); wake(); });
   // Captions are fixed, so focusing one by keyboard has to move the page to its chapter.
   listen(document, "focusin", (event) => {
@@ -282,7 +293,7 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
     links.forEach((a, k) => k === here ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
   }
 
-  const ray = new THREE.Raycaster(), plane = new THREE.Plane(), hit = new THREE.Vector3(), v2 = new THREE.Vector2();
+  const ray = new THREE.Raycaster(), plane = new THREE.Plane(), hit = new THREE.Vector3(), front = new THREE.Vector3(0, 0, 1), v2 = new THREE.Vector2();
   let gaveUp = false;
   function draw(now: number) {
     frame = 0; const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, .05);
@@ -309,7 +320,15 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
     moon.position.z = camera.position.z - lerp(190, 102, along / LAST); water.position.z = camera.position.z - 135; stars.position.z = camera.position.z - 15;
     if (g.getAttribute("position") !== shapes[k]) { g.setAttribute("position", shapes[k]); g.setAttribute("next", shapes[k + 1]); }
     const u = cloud.uniforms; u.uK.value = k; u.uF.value = f; u.uIn.value = 1 - (1 - arrive) ** 3;
-    if (mouse.on && !still) { camera.updateMatrixWorld(); ray.setFromCamera(v2.set(mouse.sx, mouse.sy), camera); plane.set(new THREE.Vector3(0, 0, 1), along * STEP); if (ray.ray.intersectPlane(plane, hit)) u.uMouse.value.copy(hit); }
+    if (!still) {
+      const follow = 1 - Math.exp(-dt * 14); mouse.hx += (mouse.px - mouse.hx) * follow; mouse.hy += (mouse.py - mouse.hy) * follow;
+      camera.updateMatrixWorld(); ray.setFromCamera(v2.set(mouse.hx, mouse.hy), camera); plane.set(front, along * STEP);
+      if (ray.ray.intersectPlane(plane, hit)) u.uMouse.value.copy(hit);
+      if (mouse.pressed) { u.uWave.value.set(hit.x, hit.y, hit.z, 0); mouse.wave = 0; }
+      mouse.wave = Math.min(mouse.wave + dt, 9);
+    }
+    mouse.pressed = false; u.uWave.value.w = still ? 9 : mouse.wave; u.uReach.value = mouse.touch ? .3 : .55;
+    u.uForce.value += ((mouse.active && !still ? 1 : 0) - u.uForce.value) * (still ? 1 : 1 - Math.exp(-dt * (mouse.active ? 9 : 2.5)));
     composer.render();
 
     // Devices that cannot keep up lose resolution, then bloom, then continuous motion.
