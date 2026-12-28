@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Design tokens. Documented in docs/design-system.md */
+@theme {
+  --color-*: initial;
+  --color-lapis: #17286f;
+  --color-lapis-deep: #101d55;
+  --color-lapis-mist: #c3cbec;
+  --color-gold: #e0b660;
+  --color-quartz: #eef1f6;
+  --color-line: #cdd4e3;
+  --color-ink: #131a3a;
+  --color-slate: #525b7c;
+
+  /* shadcn/ui semantic names */
+  --color-background: var(--color-quartz);
+  --color-foreground: var(--color-ink);
+  --color-primary: var(--color-lapis);
+  --color-primary-foreground: var(--color-quartz);
+  --color-muted-foreground: var(--color-slate);
+  --color-border: var(--color-line);
+  --color-ring: var(--color-lapis);
+
+  --font-sans: "Readex Pro Variable", sans-serif;
+
+  --text-hero: clamp(1.75rem, 3.5vw, 3.25rem);
+  --text-hero--line-height: 1.3;
+  --text-title: clamp(1.75rem, 3vw, 2.5rem);
+  --text-title--line-height: 1.3;
+  --text-lead: clamp(1.125rem, 1.6vw, 1.375rem);
+  --text-lead--line-height: 1.8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans font-light leading-loose antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-medium text-balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 4px;
+  }
+  .on-lapis :focus-visible {
+    outline-color: var(--color-gold);
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-lapis-deep);
+  }
+}
+
+/* The name is written once, on load, stroke by stroke. */
+@utility kufic-stroke {
+  stroke-dasharray: 1;
+  animation: kufic-write var(--dur) cubic-bezier(0.6, 0, 0.3, 1) var(--at) both;
+}
+@keyframes kufic-write {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .kufic-stroke { animation: none; }
+  * { transition-duration: 0s !important; }
+}
