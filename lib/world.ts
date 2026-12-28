@@ -219,7 +219,7 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
           p+=flow(p*.8+seed.y*3.)*(.03+mid*.8);
           p+=(vec3(seed.x-.5,seed.y-.35,fract(seed.x*7.)-.5)*vec3(26.,16.,20.)+flow(p))*(1.-uIn)*(1.-uIn);
           vec3 d=p-uMouse;float m=exp(-dot(d,d)*uReach)*uForce;p+=normalize(d+.001)*m*1.2;
-          vec3 o=p-uWave.xyz;float q=length(o)-uWave.w*10.;float ring=exp(-q*q*1.1)*max(1.-uWave.w/1.4,0.);p+=normalize(o+.001)*ring*1.1;m+=ring*.8;
+          vec3 o=p-uWave.xyz;float q=length(o)-uWave.w*10.;float ring=exp(-q*q*1.1)*max(1.-uWave.w/1.7,0.);p+=normalize(o+.001)*ring*1.6;m+=ring*.8;
           p.y=max(p.y,.04);
           vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;
           float big=step(.985,seed.y);
@@ -327,8 +327,8 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
       if (mouse.pressed) { u.uWave.value.set(hit.x, hit.y, hit.z, 0); mouse.wave = 0; }
       mouse.wave = Math.min(mouse.wave + dt, 9);
     }
-    mouse.pressed = false; u.uWave.value.w = still ? 9 : mouse.wave; u.uReach.value = mouse.touch ? .3 : .55;
-    u.uForce.value += ((mouse.active && !still ? 1 : 0) - u.uForce.value) * (still ? 1 : 1 - Math.exp(-dt * (mouse.active ? 9 : 2.5)));
+    mouse.pressed = false; u.uWave.value.w = still ? 9 : mouse.wave; u.uReach.value = mouse.touch ? .22 : .55;
+    u.uForce.value += ((mouse.active && !still ? (mouse.touch ? 1.45 : 1) : 0) - u.uForce.value) * (still ? 1 : 1 - Math.exp(-dt * (mouse.active ? 9 : 2.5)));
     composer.render();
 
     // Devices that cannot keep up lose resolution, then bloom, then continuous motion.
