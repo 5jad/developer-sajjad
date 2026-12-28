@@ -14,6 +14,9 @@
   --primary: #a9cbff;
   --primary-foreground: #071a3c;
   --input: #6d8bbd;
+  /* Warm gold, only for the two main actions: entering and WhatsApp. */
+  --gold: #f2c27b;
+  --gold-foreground: #1f1503;
 }
 
 @theme inline {
@@ -24,6 +27,8 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-input: var(--input);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
   --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-display: "Aref Ruqaa", serif;
 }
@@ -82,7 +87,7 @@
   --p: 0;
   position: relative; margin-top: 1.4rem; min-height: 3.75rem; padding: 0 2.4rem; border-radius: 99px;
   font-weight: 500; font-size: 1.125rem; cursor: pointer;
-  background: conic-gradient(var(--primary) calc(var(--p) * 1turn), #34558f 0);
+  background: conic-gradient(var(--gold) calc(var(--p) * 1turn), #34558f 0);
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .hold::before { content: ""; position: absolute; inset: 2px; border-radius: 99px; background: var(--card); }

@@ -102,7 +102,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
             <h2>{t.contact.title}</h2>
             <p>{t.contact.text}</p>
             <div className="mt-6 flex flex-wrap gap-3 max-md:justify-center max-sm:gap-2 max-sm:[&_[data-slot=button]]:px-4">
-              <Button asChild size="lg"><a href={`https://wa.me/${profile.whatsapp}`}>{t.contact.whatsapp}</a></Button>
+              <Button asChild size="lg" className="bg-gold text-gold-foreground hover:bg-gold/90"><a href={`https://wa.me/${profile.whatsapp}`}>{t.contact.whatsapp}</a></Button>
               <Button asChild size="lg" variant="outline"><a href={`mailto:${profile.email}`}>{t.contact.email}</a></Button>
               <Button asChild size="lg" variant="outline"><a href={profile.github}>GitHub</a></Button>
             </div>
