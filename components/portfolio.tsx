@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { Certificates } from "@/components/certificates";
 import { ProjectDetails } from "@/components/project-details";
 import { Rich } from "@/components/rich";
 import { Button } from "@/components/ui/button";
-import { content, profile, projects, skills, type Locale } from "@/lib/content";
+import { certificates, content, profile, projects, skills, type Locale } from "@/lib/content";
 import type { World } from "@/lib/world";
 
 export function Portfolio({ locale }: { locale: Locale }) {
@@ -19,7 +20,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     let gone = false;
-    const words = [t.name, t.roots.title, ...projects.map((p) => p.name[locale]), t.nav.skills, t.ahead.title];
+    const words = [t.name, t.roots.title, ...projects.map((p) => p.name[locale]), t.nav.skills, t.nav.certificates, t.ahead.title];
     import("@/lib/world")
       .then(({ startWorld }) => startWorld({ canvas: canvas.current!, hold: hold.current!, words, dir: t.dir, onStill: setStill }))
       .then((started) => {
@@ -49,8 +50,8 @@ export function Portfolio({ locale }: { locale: Locale }) {
       <canvas ref={canvas} aria-hidden="true" className="world" />
       <header className="fixed inset-x-0 top-0 z-10 flex items-center px-2 py-2 max-sm:[&_[data-slot=button]]:px-2 sm:px-8">
         <nav aria-label={t.navLabel} className="flex">
-          {[["roots", t.nav.roots], [projects[0].id, t.nav.work], ["skills", t.nav.skills], ["ahead", t.nav.ahead], ["contact", t.nav.contact]].map(([id, label]) => (
-            <Button key={id} asChild variant="ghost" className={id !== projects[0].id && id !== "contact" ? "max-sm:hidden" : ""}><a href={`#${id}`}>{label}</a></Button>
+          {[["roots", t.nav.roots], [projects[0].id, t.nav.work], ["skills", t.nav.skills], ["certificates", t.nav.certificates], ["ahead", t.nav.ahead], ["contact", t.nav.contact]].map(([id, label]) => (
+            <Button key={id} asChild variant="ghost" className={id !== projects[0].id && id !== "contact" ? "max-md:hidden" : ""}><a href={`#${id}`}>{label}</a></Button>
           ))}
         </nav>
         <div className="ms-auto flex">
@@ -88,6 +89,13 @@ export function Portfolio({ locale }: { locale: Locale }) {
                 </div>
               ))}
             </dl>
+          </div>
+        </section>
+        <section id="certificates">
+          <div>
+            <h2>{t.nav.certificates}</h2>
+            <p className="mb-5">{certificates.map((c) => c.name[locale]).join(locale === "ar" ? "، " : ", ")}</p>
+            <Certificates locale={locale} t={t} />
           </div>
         </section>
         <section id="ahead"><div><h2>{t.ahead.title}</h2><p>{t.ahead.text}</p></div></section>

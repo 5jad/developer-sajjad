@@ -140,29 +140,6 @@ export const projects: Project[] = [
     },
     stack: ["ASP.NET Core MVC", "Entity Framework Core", "SQL Server"],
   },
-  {
-    id: "talabat",
-    name: { ar: "طلبات", en: "Talabat" },
-    status: { ar: "قيد التطوير", en: "In development" },
-    line: {
-      ar: "منصة لمكاتب الطلبات: الزبون يلصق الرابط، المكتب يدز السعر، والزبون يوافق ويتابع.",
-      en: "A platform for ordering offices: the customer pastes a link, the office sends a price, and the customer approves and follows along.",
-    },
-    problem: {
-      ar: "الطلب من المواقع عن طريق مكتب يحتاج سعر وموافقة ومتابعة لكل قطعة.",
-      en: "Buying from online stores through an office means a price, an approval and tracking for every single item.",
-    },
-    solution: {
-      ar: "صفحة للزبون ولوحة للمكتب على نفس الطلب، وكل قطعة إلها مرحلتها.",
-      en: "A page for the customer and a desk for the office, both on the same order, with a stage for each item.",
-    },
-    decision: {
-      ar: "السعر ما يتعدل أبداً. أي تغيير يصير عرض جديد، والقديم يبقى بالسجل.",
-      en: "A price is never edited. Any change becomes a new quote, and the old one stays on record.",
-    },
-    stack: ["Django", "Django Ninja", "PostgreSQL", "React", "TypeScript"],
-    code: "https://github.com/5jad/talabat",
-  },
 ];
 
 /** Only tools with a trace in real projects. */
@@ -171,6 +148,15 @@ export const skills: { name: Text; items: string[] }[] = [
   { name: { ar: "الويب", en: "Web" }, items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Three.js"] },
   { name: { ar: "الموبايل", en: "Mobile" }, items: ["Flutter"] },
   { name: { ar: "النشر", en: "Deployment" }, items: ["Docker", "Nginx", "Hostinger", "Cloudflare", "GitHub Actions"] },
+];
+
+const workshop: Text = { ar: "ورشة ويه امتحانات، IEEE Young Professionals Iraq وCode for Iraq، 2023", en: "Workshop with exams, IEEE Young Professionals Iraq and Code for Iraq, 2023" };
+/** Images are in public/certificates/<id>.webp, with signatures and serial numbers blurred. */
+export const certificates: { id: string; name: Text; by: Text; width: number; height: number }[] = [
+  { id: "software-architecture", name: { ar: "معمارية البرمجيات", en: "Software architecture" }, by: workshop, width: 1144, height: 791 },
+  { id: "network-administration", name: { ar: "إدارة الشبكات", en: "Network administration" }, by: workshop, width: 1143, height: 791 },
+  { id: "personal-security", name: { ar: "الأمن الشخصي", en: "Personal security" }, by: workshop, width: 1146, height: 793 },
+  { id: "ai-conference", name: { ar: "مؤتمر تطبيقات الذكاء الاصطناعي", en: "Applications of AI conference" }, by: { ar: "شهادة مشاركة، الجامعة الإسلامية بالنجف، 2025", en: "Certificate of participation, Islamic University in Najaf, 2025" }, width: 1200, height: 843 },
 ];
 
 export function missingContent(): string[] {
@@ -191,13 +177,13 @@ const ar = {
   otherLang: "English",
   pause: "أوقف الحركة",
   play: "شغّل الحركة",
-  nav: { roots: "جذوري", work: "مشاريعي", skills: "مهاراتي", ahead: "الجاي", contact: "نتواصل" },
+  nav: { roots: "جذوري", work: "مشاريعي", skills: "مهاراتي", certificates: "شهاداتي", ahead: "الجاي", contact: "نتواصل" },
   intro: "مهندس حاسبات من النجف. تعال أمشّيك بعالمي.",
   hold: "اضغط مطوّلاً وادخل",
   roots: { title: "جذوري", text: "من النجف. أحب الجزء اللي ما يشوفه أحد: الباك إند، وين تنحفظ البيانات وتنتخذ القرارات." },
   ahead: { title: "الجاي", text: "دا أأسس شركتي البرمجية، خطوة خطوة." },
   contact: { title: "وصلت. نتعرف؟", text: "هذا آخر الممر، وأول السوالف.", whatsapp: "واتساب", email: "الإيميل" },
-  project: { details: "التفاصيل", problem: "المشكلة", solution: "الحل", decision: "القرار التقني", stack: "التقنيات", site: "زيارة الموقع", code: "الكود على GitHub", close: "إغلاق" },
+  project: { details: "التفاصيل", problem: "المشكلة", solution: "الحل", decision: "القرار التقني", stack: "التقنيات", certificates: "شوف الشهادات", site: "زيارة الموقع", code: "الكود على GitHub", close: "إغلاق" },
   notFound: { title: "هذه الصفحة غير موجودة", back: "العودة إلى الرئيسية" },
 };
 
@@ -211,13 +197,13 @@ const en: typeof ar = {
   otherLang: "العربية",
   pause: "Pause",
   play: "Play",
-  nav: { roots: "Roots", work: "Projects", skills: "Skills", ahead: "Next", contact: "Contact" },
+  nav: { roots: "Roots", work: "Projects", skills: "Skills", certificates: "Certificates", ahead: "Next", contact: "Contact" },
   intro: "Computer engineer from Najaf. Come, let me walk you through my world.",
   hold: "Press and hold to enter",
   roots: { title: "Roots", text: "I'm from Najaf. I love the part nobody sees: the backend, where data is kept and decisions are made." },
   ahead: { title: "Next", text: "I'm founding my own software company, one step at a time." },
   contact: { title: "You made it. Shall we talk?", text: "The corridor ends here. The conversation starts.", whatsapp: "WhatsApp", email: "Email" },
-  project: { details: "Details", problem: "The problem", solution: "The solution", decision: "The technical decision", stack: "Stack", site: "Visit the site", code: "Code on GitHub", close: "Close" },
+  project: { details: "Details", problem: "The problem", solution: "The solution", decision: "The technical decision", stack: "Stack", certificates: "View certificates", site: "Visit the site", code: "Code on GitHub", close: "Close" },
   notFound: { title: "This page doesn't exist", back: "Back to home" },
 };
 

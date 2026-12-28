@@ -49,13 +49,16 @@ async function checkPage(path, width, scene) {
   if (path !== "/404.html") {
     // Every heading must be readable when nothing draws the titles.
     if (!scene) assert.ok(await page.$$eval("main h1, main h2", (nodes) => nodes.every((n) => n.checkVisibility({ opacityProperty: true }))), `${name}: hidden heading`);
-    await page.locator("#kashad button").first().focus();
-    await page.keyboard.press("Enter");
-    assert.ok(await page.locator("#kashad dialog").isVisible(), `${name}: details open`);
-    await audit(page, `${name} details`);
-    await page.keyboard.press("Escape");
-    assert.ok(!(await page.locator("#kashad dialog").isVisible()), `${name}: Escape closes details`);
-    assert.ok(await page.evaluate(() => document.activeElement.closest("#kashad") !== null), `${name}: focus returns`);
+    for (const id of ["kashad", "certificates"]) {
+      const dialog = page.locator(`#${id} dialog`);
+      await page.locator(`#${id} button`).first().focus();
+      await page.keyboard.press("Enter");
+      assert.ok(await dialog.isVisible(), `${name}: ${id} opens`);
+      await audit(page, `${name} ${id}`);
+      await page.keyboard.press("Escape");
+      assert.ok(!(await dialog.isVisible()), `${name}: Escape closes ${id}`);
+      assert.ok(await page.evaluate((id) => document.activeElement.closest(`#${id}`) !== null, id), `${name}: focus returns to ${id}`);
+    }
   }
   assert.deepEqual(errors, [], `${name}: console errors`);
   await context.close();
