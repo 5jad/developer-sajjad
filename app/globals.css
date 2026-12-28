@@ -57,11 +57,15 @@
 /* With the scene running, the light writes the titles; the real headings stay for assistive technology. */
 [data-mode="world"] {
   .chapters section { min-height: 200svh; }
+  /* Captions stay in place and fade; short screens keep them in the scroll so nothing is cut off. */
+  @media (min-height: 421px) {
+    .chapters section > div { position: fixed; inset: 0; min-height: 0; }
+  }
   #start { min-height: 170svh; }
   #contact { min-height: 100svh; }
   section[data-away] > div { opacity: 0; pointer-events: none; }
   section[data-away] :is(a, button) { pointer-events: none; }
-  section > div::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(4 11 28 / 0.92) 8%, rgb(4 11 28 / 0.55) 30%, transparent 48%); }
+  section > div::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgb(4 11 28 / 0.92) 8%, rgb(4 11 28 / 0.55) 30%, transparent 48%); }
   section:not(#contact) :is(h1, h2) { position: absolute; bottom: 45%; opacity: 0; pointer-events: none; }
 }
 @media (min-width: 768px) {

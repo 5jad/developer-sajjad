@@ -72,8 +72,22 @@ async function checkKeyboard() {
   await context.close();
 }
 
+/** Stopping anywhere between two chapters must settle on one, with its caption in place. */
+async function checkRest() {
+  const { context, page } = await open("/", 390, true);
+  for (const part of [0.3, 0.5, 0.7]) {
+    await page.evaluate((f) => scrollTo({ top: document.getElementById("questguard").offsetTop - innerHeight * (1 - f), behavior: "instant" }), part);
+    await page.waitForFunction((id) => {
+      const shown = document.querySelectorAll("main section:not([data-away])");
+      const box = shown[0]?.firstElementChild.getBoundingClientRect();
+      return shown.length === 1 && shown[0].id === id && box.top === 0 && box.bottom === innerHeight;
+    }, part < 0.5 ? "kashad" : "questguard", { timeout: 15000 });
+  }
+  await context.close();
+}
+
 try {
-  const plain = [], scenes = [checkKeyboard];
+  const plain = [], scenes = [checkKeyboard, checkRest];
   for (const width of [320, 768, 1280]) {
     for (const path of ["/", "/en/"]) {
       plain.push(() => checkPage(path, width, false));

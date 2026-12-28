@@ -211,7 +211,7 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
         vec3 spin(vec3 p,float k,float a){float z=-k*22.;p.z-=z;float c=cos(a),s=sin(a);p.xz=mat2(c,-s,s,c)*p.xz;p.z+=z;return p;}
         void main(){
           float k=uK,f=uF;
-          float t=smoothstep(seed.x*.38,.62+seed.x*.38,smoothstep(.12,.9,f));
+          float t=smoothstep(seed.x*.38,.62+seed.x*.38,smoothstep(.02,.7,f));
           vec3 a=position,b=next;
           a=spin(a,k,sin(uTime*.3+k)*.12);b=spin(b,k+1.,k+1.>uLast-.5?0.:sin(uTime*.3+k+1.)*.12);
           vec3 p=mix(a,b,t);float mid=sin(t*3.1416);
@@ -252,7 +252,7 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
 
   /* Input */
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let still = reduced.matches, entered = false, holding = false, held = 0, reveal = 0, arrive = 0, progress = 0, time = 0, last = 0, frame = 0, slow = 0, frames60 = 0;
+  let still = reduced.matches, entered = false, holding = false, held = 0, reveal = 0, arrive = 0, progress = 0, time = 0, scrolled = -1e9, last = 0, frame = 0, slow = 0, frames60 = 0;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, on: false };
   const down = () => { holding = true; wake(); }, up = () => { holding = false; };
   listen(hold, "pointerdown", down); listen(window, "pointerup", up); listen(window, "pointercancel", up);
@@ -260,7 +260,12 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
   listen(hold, "click", (e) => { if ((e as MouseEvent).detail === 0) enter(); }); // keyboard and assistive technology
   function enter() { if (entered) return; entered = true; held = 1; if (scrollY < 10) sections[1].scrollIntoView({ behavior: still ? "auto" : "smooth" }); wake(); }
   listen(window, "pointermove", (event) => { const e = event as PointerEvent; if (e.pointerType === "mouse" || e.buttons) { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = 1 - (e.clientY / innerHeight) * 2; mouse.on = true; wake(); } });
-  listen(window, "scroll", () => { if (scrollY > 40) entered = true; wake(); });
+  listen(window, "scroll", () => { if (scrollY > 40) entered = true; scrolled = performance.now(); wake(); });
+  // Captions are fixed, so focusing one by keyboard has to move the page to its chapter.
+  listen(document, "focusin", (event) => {
+    const i = sections.findIndex((s) => s.contains(event.target as Node));
+    if (i >= 0 && i !== Math.round(chapter())) sections[i].scrollIntoView({ behavior: "instant" });
+  });
   function setStill(value: boolean) { still = value; frames60 = slow = 0; onStill(still); wake(); }
   listen(reduced, "change", () => setStill(reduced.matches));
 
@@ -271,7 +276,7 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
   }
   let shown = -2;
   function caption(p: number) {
-    const i = Math.round(p), near = Math.abs(p - i) < .3 ? i : -1; if (near === shown) return; shown = near;
+    const i = Math.round(p), near = Math.abs(p - i) < .16 ? i : -1; if (near === shown) return; shown = near;
     sections.forEach((s, k) => s.toggleAttribute("data-away", k !== near));
     const here = i > 0 && i < 2 ? 0 : i === LAST ? 3 : i === LAST - 1 ? 2 : i ? 1 : -1;
     links.forEach((a, k) => k === here ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
@@ -287,11 +292,12 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
     const revealTo = entered ? 1 : held * .16, ease = still ? 1 : 1 - Math.exp(-dt * 5);
     reveal = still ? revealTo : reveal + clamp(revealTo - reveal, -dt * .5, dt * .42);
     arrive = still ? 1 : Math.min(arrive + dt / 2.4, 1);
-    const target = chapter(), before = progress; progress += (target - progress) * (still ? 1 : 1 - Math.exp(-dt * 3.4)); caption(target);
+    // Between chapters the scene follows the finger; once scrolling rests it settles on the nearest one.
+    const moving = now - scrolled < 220, p = chapter(), target = still || !moving ? Math.round(p) : p, before = progress; progress += (target - progress) * (still ? 1 : 1 - Math.exp(-dt * 3.4)); caption(target);
     const speed = still ? 0 : Math.min(Math.abs(progress - before) / Math.max(dt, .001), 1);
     mouse.sx += (mouse.x - mouse.sx) * ease; mouse.sy += (mouse.y - mouse.sy) * ease;
 
-    const { w, h } = size(), wide = w > h, k = Math.min(Math.floor(progress), LAST - 1), f = progress - k, along = k + smooth(f, 0, 1);
+    const { w, h } = size(), wide = w > h, k = Math.min(Math.floor(progress), LAST - 1), f = progress - k, along = k + smooth(f, .15, 1);
     const dist = wide ? 15 : 17;
     camera.position.set(mouse.sx * .7 * (still ? 0 : 1) + Math.sin(along * 3.1416) * .8, (wide ? 4.3 : 3.6) + mouse.sy * .35 * (still ? 0 : 1) + Math.sin(time * .4) * .08, dist - along * STEP);
     camera.lookAt(camera.position.x * .3, wide ? 5 : 4.4, dist - along * STEP - 15);
@@ -316,7 +322,7 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
         else if (average > .07 && !gaveUp) { gaveUp = true; setStill(true); }
       }
     }
-    if (!still || holding || (held > 0 && !entered) || Math.abs(target - progress) > .001 || reveal !== revealTo) wake();
+    if (!still || moving || holding || (held > 0 && !entered) || Math.abs(target - progress) > .001 || reveal !== revealTo) wake();
   }
   function wake() { if (!frame && !stopped && !document.hidden) frame = requestAnimationFrame(draw); }
   listen(document, "visibilitychange", () => { last = performance.now(); wake(); });
