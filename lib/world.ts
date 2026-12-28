@@ -7,7 +7,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 
-export type World = { setStill: (still: boolean) => void; stop: () => void };
+export type World = { stop: () => void };
 type Shape = () => [number, number, number];
 type Options = {
   canvas: HTMLCanvasElement;
@@ -15,11 +15,10 @@ type Options = {
   /** One word per chapter, written by the particles; the last chapter is the sky. */
   words: string[];
   dir: "rtl" | "ltr";
-  onStill: (still: boolean) => void;
 };
 
 /** Runs the night walk behind the page. Rejects when WebGL is unavailable. */
-export async function startWorld({ canvas, hold, words, dir, onStill }: Options): Promise<World> {
+export async function startWorld({ canvas, hold, words, dir }: Options): Promise<World> {
   await Promise.race([
     document.fonts.load('700 100px "Aref Ruqaa"', words.join(" ")),
     new Promise((resolve) => setTimeout(resolve, 4000)),
@@ -280,8 +279,8 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
     const i = sections.findIndex((s) => s.contains(event.target as Node));
     if (i >= 0 && i !== Math.round(chapter())) sections[i].scrollIntoView({ behavior: "instant" });
   });
-  function setStill(value: boolean) { still = value; guard(); frames60 = slow = 0; onStill(still); wake(); }
-  listen(reduced, "change", () => setStill(reduced.matches));
+  // Motion runs for everyone except visitors whose device asks for less of it.
+  listen(reduced, "change", () => { still = reduced.matches; guard(); wake(); });
 
   function chapter() { // continuous position: 0 at the name, 4 at the end
     let p = 0; const y = scrollY + innerHeight * .5;
@@ -297,7 +296,6 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
   }
 
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(), hit = new THREE.Vector3(), front = new THREE.Vector3(0, 0, 1), v2 = new THREE.Vector2();
-  let gaveUp = false;
   function draw(now: number) {
     frame = 0; const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, .05);
     if (!still) time += dt;
@@ -335,14 +333,13 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
     u.uForce.value += ((mouse.active && !still ? (mouse.touch ? 1.45 : 1) : 0) - u.uForce.value) * (still ? 1 : 1 - Math.exp(-dt * (mouse.active ? 9 : 2.5)));
     composer.render();
 
-    // Devices that cannot keep up lose resolution, then bloom, then continuous motion.
+    // Devices that cannot keep up lose resolution, then bloom.
     if (raw < 1 && !still) {
       frames60++; slow += raw;
       if (frames60 === 50) {
         const average = slow / 50; frames60 = slow = 0;
         if (average > .026 && ratio > .7) { ratio = Math.max(ratio * .8, .7); resize(); }
         else if (average > .034 && bloom.enabled) bloom.enabled = false;
-        else if (average > .07 && !gaveUp) { gaveUp = true; setStill(true); }
       }
     }
     if (!still || moving || holding || held > 0 || Math.abs(target - progress) > .001 || reveal !== revealTo) wake();
@@ -350,9 +347,8 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
   function wake() { if (!frame && !stopped && !document.hidden) frame = requestAnimationFrame(draw); }
   listen(document, "visibilitychange", () => { last = performance.now(); wake(); });
 
-  resize(); setStill(still); last = performance.now(); wake();
+  resize(); guard(); last = performance.now(); wake();
   return {
-    setStill,
     stop() {
       stopped = true; cancelAnimationFrame(frame); listeners.abort();
       scene.traverse((object) => {

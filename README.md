@@ -12,7 +12,7 @@ npm run check:content  # fails until contact details and projects are filled in
 ```
 
 All text, contact details and projects live in `lib/content.ts`; the scene is `lib/world.ts`.
-Without WebGL the same chapters show as a plain page. Slow devices lose resolution, then bloom, then motion.
+Without WebGL the same chapters show as a plain page. Slow devices lose resolution, then bloom. Visitors whose device asks for reduced motion get a still scene.
 
 ## Deploy
 

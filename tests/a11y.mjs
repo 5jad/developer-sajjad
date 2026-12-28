@@ -71,10 +71,6 @@ async function checkKeyboard() {
   await page.locator(".hold").focus();
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => scrollY > 300, null, { timeout: 15000 });
-  const motion = page.locator("header button");
-  const before = await motion.textContent();
-  await motion.click();
-  await page.waitForFunction((text) => document.querySelector("header button").textContent !== text, before);
   await context.close();
 }
 

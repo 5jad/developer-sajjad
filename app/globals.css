@@ -98,3 +98,12 @@
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* The English title takes two lines on a phone and would sit on the moon. */
+@media (max-width: 639px) {
+  [dir="ltr"] #contact h2 { font-size: 2.25rem; }
+  [dir="ltr"] [data-mode="world"] #contact > div::before { background: linear-gradient(to top, rgb(4 11 28 / 0.94) 24%, rgb(4 11 28 / 0.55) 42%, transparent 58%); }
+}
+@media (max-width: 359px) {
+  [dir="ltr"] [data-mode="world"] #contact > div::before { background: linear-gradient(to top, rgb(4 11 28 / 0.94) 40%, rgb(4 11 28 / 0.7) 60%, transparent 76%); }
+}

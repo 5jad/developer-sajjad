@@ -16,13 +16,12 @@ export function Portfolio({ locale }: { locale: Locale }) {
   const world = useRef<World | null>(null);
   /** "flat" is the plain page: no WebGL, or the scene is still loading. */
   const [mode, setMode] = useState<"flat" | "world">("flat");
-  const [still, setStill] = useState(false);
 
   useEffect(() => {
     let gone = false;
     const words = [t.name, t.roots.title, ...projects.map((p) => p.name[locale]), t.nav.skills, t.nav.certificates, t.ahead.title];
     import("@/lib/world")
-      .then(({ startWorld }) => startWorld({ canvas: canvas.current!, hold: hold.current!, words, dir: t.dir, onStill: setStill }))
+      .then(({ startWorld }) => startWorld({ canvas: canvas.current!, hold: hold.current!, words, dir: t.dir }))
       .then((started) => {
         if (gone) return started.stop();
         world.current = started;
@@ -56,7 +55,6 @@ export function Portfolio({ locale }: { locale: Locale }) {
         </nav>
         <div className="ms-auto flex">
           <Button asChild variant="ghost"><a href={other.href} hrefLang={other.lang} lang={other.lang}>{t.otherLang}</a></Button>
-          {mode === "world" && <Button variant="ghost" onClick={() => world.current?.setStill(!still)}>{still ? t.play : t.pause}</Button>}
         </div>
       </header>
       <main className="chapters">
@@ -103,11 +101,16 @@ export function Portfolio({ locale }: { locale: Locale }) {
           <div>
             <h2>{t.contact.title}</h2>
             <p>{t.contact.text}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3 max-md:justify-center max-sm:gap-2 max-sm:[&_[data-slot=button]]:px-4">
               <Button asChild size="lg"><a href={`https://wa.me/${profile.whatsapp}`}>{t.contact.whatsapp}</a></Button>
               <Button asChild size="lg" variant="outline"><a href={`mailto:${profile.email}`}>{t.contact.email}</a></Button>
               <Button asChild size="lg" variant="outline"><a href={profile.github}>GitHub</a></Button>
             </div>
+            {profile.social.length > 0 && (
+              <ul className="mt-3 flex flex-wrap max-md:justify-center max-sm:[&_[data-slot=button]]:px-1.5 max-sm:[&_[data-slot=button]]:text-[0.9375rem] md:-ms-4">
+                {profile.social.map((s) => <li key={s.href}><Button asChild variant="ghost"><a href={s.href}>{s.name[locale]}</a></Button></li>)}
+              </ul>
+            )}
           </div>
         </section>
       </main>

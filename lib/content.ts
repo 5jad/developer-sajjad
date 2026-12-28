@@ -6,6 +6,7 @@ export const profile = {
   whatsapp: "9647726902924",
   email: "eng.sajjad.aman@gmail.com",
   github: "https://github.com/5jad",
+  social: [] as { name: Record<Locale, string>; href: string }[],
 };
 
 type Text = Record<Locale, string>;
@@ -175,8 +176,6 @@ const ar = {
   skip: "انتقل إلى المشاريع",
   navLabel: "الفصول",
   otherLang: "English",
-  pause: "أوقف الحركة",
-  play: "شغّل الحركة",
   nav: { roots: "جذوري", work: "مشاريعي", skills: "مهاراتي", certificates: "شهاداتي", ahead: "الجاي", contact: "نتواصل" },
   intro: "مهندس حاسبات من النجف. تعال أمشّيك بعالمي.",
   hold: "اضغط مطوّلاً وادخل",
@@ -195,8 +194,6 @@ const en: typeof ar = {
   skip: "Skip to projects",
   navLabel: "Chapters",
   otherLang: "العربية",
-  pause: "Pause",
-  play: "Play",
   nav: { roots: "Roots", work: "Projects", skills: "Skills", certificates: "Certificates", ahead: "Next", contact: "Contact" },
   intro: "Computer engineer from Najaf. Come, let me walk you through my world.",
   hold: "Press and hold to enter",
