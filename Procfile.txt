@@ -1,1 +1,0 @@
-web: gunicorn developer-sajjad.wsgi:application
