@@ -8,6 +8,7 @@ export const profile = {
   github: "https://github.com/5jad",
   social: [
     { name: { ar: "انستغرام", en: "Instagram" }, href: "https://www.instagram.com/sj.c_/" },
+    { name: { ar: "تليجرام", en: "Telegram" }, href: "https://t.me/sj1di" },
     { name: { ar: "لينكدإن", en: "LinkedIn" }, href: "https://www.linkedin.com/in/sajjad-aman-467359295" },
     { name: { ar: "فيسبوك", en: "Facebook" }, href: "https://www.facebook.com/share/159S6nxUtYe/" },
   ],
