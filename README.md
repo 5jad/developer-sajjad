@@ -1,6 +1,7 @@
 # developer-sajjad
 
-Bilingual portfolio: Arabic at `/`, English at `/en/`. Static Next.js export served by Caddy.
+Sajjad's personal site: a night walk in 3D where light writes each chapter. Arabic at `/`, English at `/en/`.
+Static Next.js export served by Caddy.
 
 ```bash
 npm install
@@ -10,7 +11,8 @@ npm run test:a11y      # axe, keyboard and overflow checks on out/
 npm run check:content  # fails until contact details and projects are filled in
 ```
 
-All text, contact details and projects live in `lib/content.ts`.
+All text, contact details and projects live in `lib/content.ts`; the scene is `lib/world.ts`.
+Without WebGL the same chapters show as a plain page. Slow devices lose resolution, then bloom, then motion.
 
 ## Deploy
 

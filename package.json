@@ -11,6 +11,7 @@
     "test:a11y": "node tests/a11y.mjs"
   },
   "dependencies": {
+    "@fontsource/aref-ruqaa": "^6.0.0",
     "@fontsource/ibm-plex-sans": "^6.0.1",
     "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
     "class-variance-authority": "^0.7.1",

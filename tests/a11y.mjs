@@ -1,4 +1,5 @@
-// Checks the built site in out/: axe rules, keyboard behaviour, overflow and touch targets.
+// Checks the built site in out/: axe rules, keyboard behaviour, overflow and touch targets,
+// with the 3D scene running and without WebGL.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import http from "node:http";
@@ -11,49 +12,78 @@ const server = http.createServer((req, res) => handler(req, res, { public: "out"
 await new Promise((resolve) => server.listen(0, resolve));
 const base = `http://localhost:${server.address().port}`;
 const local = "/opt/pw-browsers/chromium";
-const browser = await chromium.launch(existsSync(local) ? { executablePath: local } : {});
+const browser = await chromium.launch({
+  ...(existsSync(local) && { executablePath: local }),
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
+
+async function open(path, width, scene) {
+  const context = await browser.newContext({ viewport: { width, height: 700 }, reducedMotion: "reduce" });
+  if (!scene) await context.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => message.type() === "error" && !/WebGL/.test(message.text()) && errors.push(message.text()));
+  await page.goto(base + path, { waitUntil: "networkidle" });
+  if (scene) await page.waitForSelector("[data-mode=world]", { timeout: 60000 });
+  return { context, page, errors };
+}
+
+async function audit(page, name) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`), [], name);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: horizontal overflow`);
+  const small = await page.$$eval("a, button", (nodes) =>
+    nodes.filter((n) => !n.matches(".sr-only") && n.offsetWidth && (n.offsetHeight < 44 || n.offsetWidth < 44)).map((n) => n.textContent),
+  );
+  assert.deepEqual(small, [], `${name}: targets under 44px`);
+}
+
+async function checkPage(path, width, scene) {
+  const name = `${path} ${width}px ${scene ? "scene" : "plain"}`;
+  const { context, page, errors } = await open(path, width, scene);
+  await audit(page, name);
+  if (path !== "/404.html") {
+    // Every heading must be readable when nothing draws the titles.
+    if (!scene) assert.ok(await page.$$eval("main h1, main h2", (nodes) => nodes.every((n) => n.checkVisibility({ opacityProperty: true }))), `${name}: hidden heading`);
+    await page.locator("#kashad button").first().focus();
+    await page.keyboard.press("Enter");
+    assert.ok(await page.locator("#kashad dialog").isVisible(), `${name}: details open`);
+    await audit(page, `${name} details`);
+    await page.keyboard.press("Escape");
+    assert.ok(!(await page.locator("#kashad dialog").isVisible()), `${name}: Escape closes details`);
+    assert.ok(await page.evaluate(() => document.activeElement.closest("#kashad") !== null), `${name}: focus returns`);
+  }
+  assert.deepEqual(errors, [], `${name}: console errors`);
+  await context.close();
+}
+
+async function checkKeyboard() {
+  const { context, page } = await open("/", 800, true);
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute("href")), "#irq", "skip link comes first");
+  await page.locator(".hold").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => scrollY > 300, null, { timeout: 15000 });
+  const motion = page.locator("header button");
+  const before = await motion.textContent();
+  await motion.click();
+  await page.waitForFunction((text) => document.querySelector("header button").textContent !== text, before);
+  await context.close();
+}
 
 try {
-  for (const path of ["/", "/en/", "/404.html"]) {
-    for (const theme of ["dark", "light"]) {
-      for (const width of [320, 768, 1280]) {
-        const name = `${path} ${theme} ${width}px`;
-        const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
-        await context.addInitScript((value) => localStorage.setItem("theme", value), theme);
-        const page = await context.newPage();
-        const errors = [];
-        page.on("pageerror", (error) => errors.push(error.message));
-        page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-        await page.goto(base + path, { waitUntil: "networkidle" });
-
-        const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-        assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`), [], name);
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: horizontal overflow`);
-        const small = await page.$$eval("a, button", (nodes) =>
-          nodes.filter((n) => !n.matches(".sr-only") && n.offsetParent && (n.offsetHeight < 44 || n.offsetWidth < 44)).map((n) => n.textContent),
-        );
-        assert.deepEqual(small, [], `${name}: targets under 44px`);
-        assert.deepEqual(errors, [], `${name}: console errors`);
-        await context.close();
-      }
+  const plain = [], scenes = [checkKeyboard];
+  for (const width of [320, 768, 1280]) {
+    for (const path of ["/", "/en/"]) {
+      plain.push(() => checkPage(path, width, false));
+      scenes.push(() => checkPage(path, width, true));
     }
+    plain.push(() => checkPage("/404.html", width, false));
   }
-
-  const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
-  await page.goto(base, { waitUntil: "networkidle" });
-  await page.keyboard.press("Tab");
-  assert.equal(await page.evaluate(() => document.activeElement.getAttribute("href")), "#main", "skip link comes first");
-  const menu = page.locator("[aria-controls=site-nav]");
-  await menu.focus();
-  await page.keyboard.press("Enter");
-  assert.ok(await page.locator("#site-nav").isVisible(), "menu opens");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Escape");
-  assert.ok(!(await page.locator("#site-nav").isVisible()), "Escape closes the menu");
-  assert.ok(await menu.evaluate((node) => node === document.activeElement), "focus returns to the menu button");
-  await page.locator("[aria-pressed]").click();
-  await page.reload();
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light", "theme is remembered");
+  // Software rendering is heavy, so scenes run two at a time.
+  const run = async (queue) => { while (queue.length) await queue.shift()(); };
+  await Promise.all([run(plain), run(scenes), run(scenes)]);
   console.log("All accessibility checks passed.");
 } finally {
   await browser.close();

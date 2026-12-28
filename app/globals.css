@@ -1,37 +1,19 @@
 @import "tailwindcss";
+@import "@fontsource/aref-ruqaa/700.css";
 @import "@fontsource/ibm-plex-sans-arabic/400.css";
 @import "@fontsource/ibm-plex-sans-arabic/500.css";
-@import "@fontsource/ibm-plex-sans-arabic/600.css";
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-sans/600.css";
 
-:root,
-.cinema {
+:root {
   color-scheme: dark;
-  --background: #0a1730;
-  --card: #132649;
-  --foreground: #edf2fa;
-  --muted-foreground: #a3b3ce;
-  --primary: #e3bc72;
-  --primary-foreground: #0a1730;
-  --input: #6f86ad;
-  --border: #243a63;
-  --brass: #e3bc72; /* decorative only on light: fails contrast there */
-  --steel: #5f86c6; /* fills in drawings, never text */
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-  --background: #f4f6fa;
-  --card: #e4e9f2;
-  --foreground: #0f1f3d;
-  --muted-foreground: #4a5a76;
-  --primary: #14315f;
-  --primary-foreground: #ffffff;
-  --input: #70809c;
-  --border: #c8d1e0;
-  --brass: #c89b4a;
+  --background: #040b1c;
+  --card: #0a1b3d;
+  --foreground: #eef4ff;
+  --muted-foreground: #b4c6e6;
+  --primary: #a9cbff;
+  --primary-foreground: #071a3c;
+  --input: #6d8bbd;
 }
 
 @theme inline {
@@ -42,18 +24,15 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-input: var(--input);
-  --color-border: var(--border);
-  --color-brass: var(--brass);
-  --color-steel: var(--steel);
   --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Aref Ruqaa", serif;
 }
 
 @layer base {
-  html { scroll-padding-top: 6rem; }
-  body { @apply bg-background text-foreground font-sans text-[1.0625rem] leading-[1.75]; }
-  h1, h2, h3 { @apply font-semibold text-balance; }
-  p { @apply text-pretty; }
-  :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+  html { scrollbar-color: #34558f var(--background); }
+  body { @apply bg-background text-foreground font-sans text-[1.0625rem] leading-[1.8]; }
+  h1, h2 { @apply font-display text-balance; font-size: clamp(3rem, 7vw, 6.5rem); line-height: 1.35; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
   ::selection { background: var(--primary); color: var(--primary-foreground); }
 }
 
@@ -61,23 +40,54 @@
   html { scroll-behavior: smooth; }
 }
 
-/* The opening scene stays dark in both themes. */
-.cinema { background: var(--background); color: var(--foreground); }
-.stage-sky { background: radial-gradient(70% 80% at 28% 45%, #1f4684 0%, #122a55 45%, var(--background) 100%); }
-[dir="ltr"] .stage-sky { background: radial-gradient(70% 80% at 72% 45%, #1f4684 0%, #122a55 45%, var(--background) 100%); }
-/* Keeps text contrast above AA wherever the model passes behind it. */
-.stage-scrim { background: linear-gradient(to left, rgb(10 23 48 / 0.94) 25%, transparent 62%); }
-[dir="ltr"] .stage-scrim { background: linear-gradient(to right, rgb(10 23 48 / 0.94) 25%, transparent 62%); }
-@media (max-width: 767px) {
-  .stage-sky, [dir="ltr"] .stage-sky { background: radial-gradient(100% 50% at 50% 28%, #1f4684 0%, #122a55 50%, var(--background) 100%); }
-  .stage-scrim, [dir="ltr"] .stage-scrim { background: linear-gradient(to top, rgb(10 23 48 / 0.96) 56%, transparent 70%); }
+/* lvh keeps the scene steady while a phone's address bar slides away. */
+.world { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; }
+[data-mode="flat"] .world { visibility: hidden; }
+
+.chapters { position: relative; pointer-events: none; }
+.chapters :is(a, button, dialog) { pointer-events: auto; }
+.chapters section { min-height: 100svh; }
+.chapters section > div {
+  position: sticky; top: 0; min-height: 100svh; padding: 5.5rem max(6vw, 1.25rem) 7vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center;
+  transition: opacity 0.5s;
+}
+.chapters section > div > p { max-width: 32em; margin-top: 0.5rem; font-size: clamp(1.125rem, 1.7vw, 1.5rem); text-wrap: balance; }
+
+/* With the scene running, the light writes the titles; the real headings stay for assistive technology. */
+[data-mode="world"] {
+  .chapters section { min-height: 200svh; }
+  #start { min-height: 170svh; }
+  #contact { min-height: 100svh; }
+  section[data-away] > div { opacity: 0; pointer-events: none; }
+  section[data-away] :is(a, button) { pointer-events: none; }
+  section > div::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(4 11 28 / 0.92) 8%, rgb(4 11 28 / 0.55) 30%, transparent 48%); }
+  section:not(#contact) :is(h1, h2) { position: absolute; bottom: 45%; opacity: 0; pointer-events: none; }
+}
+@media (min-width: 768px) {
+  #contact > div { align-items: flex-start; justify-content: center; text-align: start; }
+  #contact h2 { font-size: clamp(3rem, 5vw, 5rem); max-width: 7em; }
+  [data-mode="world"] #contact > div::before { background: linear-gradient(to left, rgb(4 11 28 / 0.85), rgb(4 11 28 / 0.5) 34%, transparent 56%); }
+  [dir="ltr"] [data-mode="world"] #contact > div::before { background: linear-gradient(to right, rgb(4 11 28 / 0.85), rgb(4 11 28 / 0.5) 34%, transparent 56%); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-  }
+.hold {
+  --p: 0;
+  position: relative; margin-top: 1.4rem; min-height: 3.75rem; padding: 0 2.4rem; border-radius: 99px;
+  font-weight: 500; font-size: 1.125rem; cursor: pointer;
+  background: conic-gradient(var(--primary) calc(var(--p) * 1turn), #34558f 0);
+  touch-action: none; user-select: none; -webkit-user-select: none;
 }
-@keyframes rise {
-  from { transform: translateY(4rem); }
+.hold::before { content: ""; position: absolute; inset: 2px; border-radius: 99px; background: var(--card); }
+.hold span { position: relative; }
+[data-mode="flat"] .hold { display: none; }
+
+.details {
+  margin: auto; width: min(42rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid #34558f; border-radius: 1.25rem; background: #081733; color: var(--foreground);
+}
+.details::backdrop { background: rgb(2 6 16 / 0.72); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }
