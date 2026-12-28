@@ -106,11 +106,9 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <Button asChild size="lg" variant="outline"><a href={`mailto:${profile.email}`}>{t.contact.email}</a></Button>
               <Button asChild size="lg" variant="outline"><a href={profile.github}>GitHub</a></Button>
             </div>
-            {profile.social.length > 0 && (
-              <ul className="mt-3 flex flex-wrap max-md:justify-center max-sm:[&_[data-slot=button]]:px-1.5 max-sm:[&_[data-slot=button]]:text-[0.9375rem] md:-ms-4">
-                {profile.social.map((s) => <li key={s.href}><Button asChild variant="ghost"><a href={s.href}>{s.name[locale]}</a></Button></li>)}
-              </ul>
-            )}
+            <ul className="mt-3 flex flex-wrap max-md:justify-center max-sm:[&_[data-slot=button]]:px-1.5 max-sm:[&_[data-slot=button]]:text-[0.9375rem] md:-ms-4">
+              {profile.social.map((s) => <li key={s.href}><Button asChild variant="ghost"><a href={s.href}>{s.name[locale]}</a></Button></li>)}
+            </ul>
           </div>
         </section>
       </main>

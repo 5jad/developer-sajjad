@@ -6,7 +6,11 @@ export const profile = {
   whatsapp: "9647726902924",
   email: "eng.sajjad.aman@gmail.com",
   github: "https://github.com/5jad",
-  social: [] as { name: Record<Locale, string>; href: string }[],
+  social: [
+    { name: { ar: "انستغرام", en: "Instagram" }, href: "https://www.instagram.com/sj.c_/" },
+    { name: { ar: "لينكدإن", en: "LinkedIn" }, href: "https://www.linkedin.com/in/sajjad-aman-467359295" },
+    { name: { ar: "فيسبوك", en: "Facebook" }, href: "https://www.facebook.com/share/159S6nxUtYe/" },
+  ],
 };
 
 type Text = Record<Locale, string>;
