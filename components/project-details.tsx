@@ -39,6 +39,9 @@ export function ProjectDetails({ project, locale, t }: { project: Project; local
               <dd className="mt-1" lang="en" dir="ltr"><bdi className="block rtl:text-right">{project.stack.join(", ")}</bdi></dd>
             </div>
           </dl>
+          {project.site && (
+            <Button asChild size="lg" className="mt-8"><a href={project.site}>{t.site}</a></Button>
+          )}
           {project.code && (
             <Button asChild size="lg" className="mt-8"><a href={project.code}><span><Rich>{t.code}</Rich></span></a></Button>
           )}

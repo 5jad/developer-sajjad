@@ -68,6 +68,9 @@
   section > div::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgb(4 11 28 / 0.92) 8%, rgb(4 11 28 / 0.55) 30%, transparent 48%); }
   section:not(#contact) :is(h1, h2) { position: absolute; bottom: 45%; opacity: 0; pointer-events: none; }
 }
+@media (max-width: 639px) {
+  [data-mode="world"] #skills > div::before { background: linear-gradient(to top, rgb(4 11 28 / 0.94) 34%, rgb(4 11 28 / 0.7) 48%, transparent 64%); }
+}
 @media (min-width: 768px) {
   #contact > div { align-items: flex-start; justify-content: center; text-align: start; }
   #contact h2 { font-size: clamp(3rem, 5vw, 5rem); max-width: 7em; }

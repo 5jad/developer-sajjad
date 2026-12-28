@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ProjectDetails } from "@/components/project-details";
 import { Rich } from "@/components/rich";
 import { Button } from "@/components/ui/button";
-import { content, profile, projects, type Locale } from "@/lib/content";
+import { content, profile, projects, skills, type Locale } from "@/lib/content";
 import type { World } from "@/lib/world";
 
 export function Portfolio({ locale }: { locale: Locale }) {
@@ -19,7 +19,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     let gone = false;
-    const words = [t.name, t.roots.title, ...projects.map((p) => p.name[locale]), t.ahead.title];
+    const words = [t.name, t.roots.title, ...projects.map((p) => p.name[locale]), t.nav.skills, t.ahead.title];
     import("@/lib/world")
       .then(({ startWorld }) => startWorld({ canvas: canvas.current!, hold: hold.current!, words, dir: t.dir, onStill: setStill }))
       .then((started) => {
@@ -47,10 +47,10 @@ export function Portfolio({ locale }: { locale: Locale }) {
         {t.skip}
       </a>
       <canvas ref={canvas} aria-hidden="true" className="world" />
-      <header className="fixed inset-x-0 top-0 z-10 flex items-center px-2 py-2 sm:px-8">
+      <header className="fixed inset-x-0 top-0 z-10 flex items-center px-2 py-2 max-sm:[&_[data-slot=button]]:px-2 sm:px-8">
         <nav aria-label={t.navLabel} className="flex">
-          {[["roots", t.nav.roots], [projects[0].id, t.nav.work], ["ahead", t.nav.ahead], ["contact", t.nav.contact]].map(([id, label]) => (
-            <Button key={id} asChild variant="ghost" className={id === "roots" || id === "ahead" ? "max-sm:hidden" : ""}><a href={`#${id}`}>{label}</a></Button>
+          {[["roots", t.nav.roots], [projects[0].id, t.nav.work], ["skills", t.nav.skills], ["ahead", t.nav.ahead], ["contact", t.nav.contact]].map(([id, label]) => (
+            <Button key={id} asChild variant="ghost" className={id !== projects[0].id && id !== "contact" ? "max-sm:hidden" : ""}><a href={`#${id}`}>{label}</a></Button>
           ))}
         </nav>
         <div className="ms-auto flex">
@@ -77,6 +77,19 @@ export function Portfolio({ locale }: { locale: Locale }) {
             </div>
           </section>
         ))}
+        <section id="skills">
+          <div>
+            <h2>{t.nav.skills}</h2>
+            <dl className="mt-2 grid max-w-3xl grid-cols-2 gap-x-4 gap-y-3 text-[0.9375rem] leading-normal sm:gap-x-12 sm:gap-y-4 sm:text-lg">
+              {skills.map((group) => (
+                <div key={group.name.en}>
+                  <dt className="font-medium text-primary">{group.name[locale]}</dt>
+                  <dd lang="en" dir="ltr">{group.items.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
         <section id="ahead"><div><h2>{t.ahead.title}</h2><p>{t.ahead.text}</p></div></section>
         <section id="contact">
           <div>

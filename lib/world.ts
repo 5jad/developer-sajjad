@@ -31,6 +31,7 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
 
   const sections = [...document.querySelectorAll<HTMLElement>("main section")];
   const links = [...document.querySelectorAll<HTMLAnchorElement>("header nav a")];
+  const linked = links.map((a) => sections.findIndex((s) => a.hash === `#${s.id}`));
   const LAST = words.length; // the final chapter is the open sky
   const clamp = THREE.MathUtils.clamp, smooth = THREE.MathUtils.smoothstep, lerp = THREE.MathUtils.lerp;
   const STEP = 22;          // distance between chapters
@@ -291,7 +292,7 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
   function caption(p: number) {
     const i = Math.round(p), near = Math.abs(p - i) < .16 ? i : -1; if (near === shown) return; shown = near;
     sections.forEach((s, k) => s.toggleAttribute("data-away", k !== near));
-    const here = i > 0 && i < 2 ? 0 : i === LAST ? 3 : i === LAST - 1 ? 2 : i ? 1 : -1;
+    const here = linked.findLastIndex((at) => at <= i);
     links.forEach((a, k) => k === here ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
   }
 

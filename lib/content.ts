@@ -20,10 +20,58 @@ export type Project = {
   solution: Text;
   decision: Text;
   stack: string[];
+  /** The live site, when there is one. */
+  site?: string;
   code?: string;
 };
 
 export const projects: Project[] = [
+  {
+    id: "awj",
+    name: { ar: "أوج", en: "AWJ" },
+    status: { ar: "موقع شغال، awjtech.net", en: "Live at awjtech.net" },
+    line: {
+      ar: "متجر حاسبات وطابعات وشبكات من النجف، تبني بيه تجميعتك قطعة قطعة وتحجز الصيانة من مكانك.",
+      en: "A computer, printer and networking store in Najaf where you build your PC part by part and book repairs online.",
+    },
+    problem: {
+      ar: "شركة وحدة تبيع أجهزة وتركب كاميرات وطاقة شمسية وتصلح حاسبات، وكل خدمة إلها أسئلتها وأسعارها.",
+      en: "One company sells hardware, installs cameras and solar power, and repairs computers. Each service has its own questions and prices.",
+    },
+    solution: {
+      ar: "موقع واحد بالعربي والإنكليزي: متجر بالدفع عند الاستلام، حجز صيانة، تتبع للطلب، ولوحة تدير المنتجات والطلبات والمحتوى.",
+      en: "One site in Arabic and English: a store with cash on delivery, repair booking, order tracking, and a dashboard for products, orders and content.",
+    },
+    decision: {
+      ar: "باني التجميعة يعرض القطع اللي تتوافق ويه بعضها فقط، حتى الزبون ما يشتري قطعة ما تركب.",
+      en: "The PC builder shows only parts that work together, so a customer does not buy one that won't fit.",
+    },
+    stack: ["Next.js", "React", "Tailwind CSS", "Prisma", "PostgreSQL", "Three.js"],
+    site: "https://awjtech.net",
+  },
+  {
+    id: "sanad",
+    name: { ar: "سند", en: "Sanad" },
+    status: { ar: "موقع شغال، sanad-alisnad.com", en: "Live at sanad-alisnad.com" },
+    line: {
+      ar: "متجر هواتف جديدة ومستعملة مفحوصة، ويه الصيانة وقطع الغيار وبيع جهازك القديم.",
+      en: "A store for new and inspected used phones, with repairs, spare parts and a way to sell your old one.",
+    },
+    problem: {
+      ar: "الهاتف المستعمل قطعة وحدة ما إلها ثاني. إذا انحجز لشخصين، واحد منهم يجي للمحل على الفاضي.",
+      en: "A used phone is one of a kind. If two people reserve it, one of them comes to the store for nothing.",
+    },
+    solution: {
+      ar: "الزبون يحجز معاينة ويشوف الجهاز بالمحل قبل ما يشتريه. وبنفس الموقع: الطلبات، الصيانة، التتبع، وحسابات الموظفين وصلاحياتهم.",
+      en: "Customers book a viewing and see the phone in store before buying. The same site handles orders, repairs, tracking, and staff accounts with permissions.",
+    },
+    decision: {
+      ar: "الحجز يقفل سجل الجهاز بقاعدة البيانات، فما ينحجز مرتين. وآخر قطعة بالمخزون تنحجز 10 دقايق للي حطها بالسلة.",
+      en: "Booking locks the phone's database row, so it can't be reserved twice. The last piece in stock is held for 10 minutes for whoever put it in the cart.",
+    },
+    stack: ["Django", "Django Ninja", "PostgreSQL", "Nginx"],
+    site: "https://sanad-alisnad.com",
+  },
   {
     id: "irq",
     name: { ar: "IRQ", en: "IRQ" },
@@ -117,6 +165,14 @@ export const projects: Project[] = [
   },
 ];
 
+/** Only tools with a trace in real projects. */
+export const skills: { name: Text; items: string[] }[] = [
+  { name: { ar: "الباك إند", en: "Backend" }, items: ["Django", "Django Ninja", "PostgreSQL", "Redis", "Celery", "ASP.NET Core"] },
+  { name: { ar: "الويب", en: "Web" }, items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Three.js"] },
+  { name: { ar: "الموبايل", en: "Mobile" }, items: ["Flutter"] },
+  { name: { ar: "النشر", en: "Deployment" }, items: ["Docker", "Nginx", "Cloudflare", "GitHub Actions"] },
+];
+
 export function missingContent(): string[] {
   const missing: string[] = [];
   if (!/^\d{10,15}$/.test(profile.whatsapp)) missing.push("profile.whatsapp");
@@ -129,19 +185,19 @@ const ar = {
   dir: "rtl" as "rtl" | "ltr",
   name: "سجاد",
   title: "سجاد | مهندس حاسبات من النجف",
-  description: "الموقع الشخصي لسجاد، مهندس حاسبات من النجف يركز على الباك إند: لغة IRQ، منصة KASHAD، ومشاريع ثانية.",
+  description: "الموقع الشخصي لسجاد، مهندس حاسبات من النجف يركز على الباك إند: متجر أوج، متجر سند، لغة IRQ، ومشاريع ثانية.",
   skip: "انتقل إلى المشاريع",
   navLabel: "الفصول",
   otherLang: "English",
   pause: "أوقف الحركة",
   play: "شغّل الحركة",
-  nav: { roots: "جذوري", work: "مشاريعي", ahead: "الجاي", contact: "نتواصل" },
+  nav: { roots: "جذوري", work: "مشاريعي", skills: "مهاراتي", ahead: "الجاي", contact: "نتواصل" },
   intro: "مهندس حاسبات من النجف. تعال أمشّيك بعالمي.",
   hold: "اضغط مطوّلاً وادخل",
   roots: { title: "جذوري", text: "من النجف. أحب الجزء اللي ما يشوفه أحد: الباك إند، وين تنحفظ البيانات وتنتخذ القرارات." },
   ahead: { title: "الجاي", text: "دا أأسس شركتي البرمجية، خطوة خطوة." },
   contact: { title: "وصلت. نتعرف؟", text: "هذا آخر الممر، وأول السوالف.", whatsapp: "واتساب", email: "الإيميل" },
-  project: { details: "التفاصيل", problem: "المشكلة", solution: "الحل", decision: "القرار التقني", stack: "التقنيات", code: "الكود على GitHub", close: "إغلاق" },
+  project: { details: "التفاصيل", problem: "المشكلة", solution: "الحل", decision: "القرار التقني", stack: "التقنيات", site: "زيارة الموقع", code: "الكود على GitHub", close: "إغلاق" },
   notFound: { title: "هذه الصفحة غير موجودة", back: "العودة إلى الرئيسية" },
 };
 
@@ -149,19 +205,19 @@ const en: typeof ar = {
   dir: "ltr",
   name: "Sajjad",
   title: "Sajjad | Computer engineer from Najaf",
-  description: "The personal site of Sajjad, a computer engineer from Najaf focused on the backend: the IRQ language, the KASHAD platform and more.",
+  description: "The personal site of Sajjad, a computer engineer from Najaf focused on the backend: the AWJ and Sanad stores, the IRQ language and more.",
   skip: "Skip to projects",
   navLabel: "Chapters",
   otherLang: "العربية",
-  pause: "Pause motion",
-  play: "Play motion",
-  nav: { roots: "Roots", work: "Projects", ahead: "Next", contact: "Contact" },
+  pause: "Pause",
+  play: "Play",
+  nav: { roots: "Roots", work: "Projects", skills: "Skills", ahead: "Next", contact: "Contact" },
   intro: "Computer engineer from Najaf. Come, let me walk you through my world.",
   hold: "Press and hold to enter",
   roots: { title: "Roots", text: "I'm from Najaf. I love the part nobody sees: the backend, where data is kept and decisions are made." },
   ahead: { title: "Next", text: "I'm founding my own software company, one step at a time." },
   contact: { title: "You made it. Shall we talk?", text: "The corridor ends here. The conversation starts.", whatsapp: "WhatsApp", email: "Email" },
-  project: { details: "Details", problem: "The problem", solution: "The solution", decision: "The technical decision", stack: "Stack", code: "Code on GitHub", close: "Close" },
+  project: { details: "Details", problem: "The problem", solution: "The solution", decision: "The technical decision", stack: "Stack", site: "Visit the site", code: "Code on GitHub", close: "Close" },
   notFound: { title: "This page doesn't exist", back: "Back to home" },
 };
 

@@ -33,6 +33,9 @@ async function audit(page, name) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`), [], name);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: horizontal overflow`);
+  const cut = await page.$$eval("header a, header button", (nodes) =>
+    nodes.filter((n) => n.offsetWidth && (n.getBoundingClientRect().left < 0 || n.getBoundingClientRect().right > innerWidth)).map((n) => n.textContent));
+  assert.deepEqual(cut, [], `${name}: header item cut off`);
   const small = await page.$$eval("a, button", (nodes) =>
     nodes.filter((n) => !n.matches(".sr-only") && n.offsetWidth && (n.offsetHeight < 44 || n.offsetWidth < 44)).map((n) => n.textContent),
   );
@@ -61,7 +64,7 @@ async function checkPage(path, width, scene) {
 async function checkKeyboard() {
   const { context, page } = await open("/", 800, true);
   await page.keyboard.press("Tab");
-  assert.equal(await page.evaluate(() => document.activeElement.getAttribute("href")), "#irq", "skip link comes first");
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute("href")), "#awj", "skip link comes first");
   await page.locator(".hold").focus();
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => scrollY > 300, null, { timeout: 15000 });
