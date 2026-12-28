@@ -170,7 +170,7 @@ export const skills: { name: Text; items: string[] }[] = [
   { name: { ar: "الباك إند", en: "Backend" }, items: ["Django", "Django Ninja", "PostgreSQL", "Redis", "Celery", "ASP.NET Core"] },
   { name: { ar: "الويب", en: "Web" }, items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Three.js"] },
   { name: { ar: "الموبايل", en: "Mobile" }, items: ["Flutter"] },
-  { name: { ar: "النشر", en: "Deployment" }, items: ["Docker", "Nginx", "Cloudflare", "GitHub Actions"] },
+  { name: { ar: "النشر", en: "Deployment" }, items: ["Docker", "Nginx", "Hostinger", "Cloudflare", "GitHub Actions"] },
 ];
 
 export function missingContent(): string[] {
