@@ -16,8 +16,9 @@ Without WebGL the same chapters show as a plain page. Slow devices lose resoluti
 
 ## Deploy
 
-Cloudflare Pages: build command `npm run check:content && npm run build`, output folder `out`,
-and `NEXT_PUBLIC_SITE_URL` set to the public address. Headers are in `public/_headers`.
+Cloudflare Workers, connected to this repository: leave the build command empty and keep
+`npx wrangler deploy`; `wrangler.jsonc` runs the build. Set the build variable
+`NEXT_PUBLIC_SITE_URL` to the public address. Headers are in `public/_headers`.
 
 On your own server instead:
 
