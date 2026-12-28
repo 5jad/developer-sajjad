@@ -253,14 +253,16 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
 
   /* Input */
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let still = reduced.matches, entered = false, holding = false, held = 0, reveal = 0, arrive = 0, progress = 0, time = 0, scrolled = -1e9, last = 0, frame = 0, slow = 0, frames60 = 0;
+  let still = reduced.matches, entered = scrollY > innerHeight * .35, holding = false, held = 0, reveal = 0, arrive = 0, progress = 0, time = 0, scrolled = -1e9, last = 0, frame = 0, slow = 0, frames60 = 0;
   // x, y steer the camera; px, py are where the light is pushed. A finger lets go of both when it lifts.
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, px: 0, py: 0, hx: 0, hy: 0, active: false, touch: false, pressed: false, wave: 9 };
   const down = () => { holding = true; wake(); }, up = () => { holding = false; };
   listen(hold, "pointerdown", down); listen(window, "pointerup", up); listen(window, "pointercancel", up);
   listen(hold, "contextmenu", (e) => e.preventDefault());
   listen(hold, "click", (e) => { if ((e as MouseEvent).detail === 0) enter(); }); // keyboard and assistive technology
-  function enter() { if (entered) return; entered = true; held = 1; if (scrollY < 10) sections[1].scrollIntoView({ behavior: still ? "auto" : "smooth" }); wake(); }
+  // Until the visitor enters, a finger on the scene plays with the light instead of scrolling past the door.
+  const guard = () => { canvas.style.touchAction = entered || still ? "" : "pinch-zoom"; };
+  function enter() { entered = true; guard(); if (chapter() < .5) sections[1].scrollIntoView({ behavior: still ? "auto" : "smooth" }); wake(); }
   const point = (at: { clientX: number; clientY: number }) => {
     const { w, h } = size();
     mouse.x = mouse.px = (at.clientX / w) * 2 - 1; mouse.y = mouse.py = 1 - (at.clientY / h) * 2; mouse.active = true; wake();
@@ -271,13 +273,13 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
   listen(window, "touchmove", (event) => { mouse.touch = true; point((event as TouchEvent).touches[0]); });
   const release = (event: Event) => { if (!(event as TouchEvent).touches.length) { mouse.active = false; mouse.x = mouse.y = 0; } };
   listen(window, "touchend", release); listen(window, "touchcancel", release);
-  listen(window, "scroll", () => { if (scrollY > 40) entered = true; scrolled = performance.now(); wake(); });
+  listen(window, "scroll", () => { if (!entered && scrollY > innerHeight * .35) { entered = true; guard(); } scrolled = performance.now(); wake(); });
   // Captions are fixed, so focusing one by keyboard has to move the page to its chapter.
   listen(document, "focusin", (event) => {
     const i = sections.findIndex((s) => s.contains(event.target as Node));
     if (i >= 0 && i !== Math.round(chapter())) sections[i].scrollIntoView({ behavior: "instant" });
   });
-  function setStill(value: boolean) { still = value; frames60 = slow = 0; onStill(still); wake(); }
+  function setStill(value: boolean) { still = value; guard(); frames60 = slow = 0; onStill(still); wake(); }
   listen(reduced, "change", () => setStill(reduced.matches));
 
   function chapter() { // continuous position: 0 at the name, 4 at the end
@@ -298,7 +300,8 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
   function draw(now: number) {
     frame = 0; const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, .05);
     if (!still) time += dt;
-    if (!entered) { held = clamp(held + (holding ? dt / 1.5 : -dt / .7), 0, 1); if (held >= 1) enter(); }
+    held = clamp(held + (holding ? dt / 1.5 : -dt / .7), 0, 1);
+    if (held >= 1) { holding = false; enter(); }
     hold.style.setProperty("--p", held.toFixed(3));
     const revealTo = entered ? 1 : held * .16, ease = still ? 1 : 1 - Math.exp(-dt * 5);
     reveal = still ? revealTo : reveal + clamp(revealTo - reveal, -dt * .5, dt * .42);
@@ -341,7 +344,7 @@ export async function startWorld({ canvas, hold, words, dir, onStill }: Options)
         else if (average > .07 && !gaveUp) { gaveUp = true; setStill(true); }
       }
     }
-    if (!still || moving || holding || (held > 0 && !entered) || Math.abs(target - progress) > .001 || reveal !== revealTo) wake();
+    if (!still || moving || holding || held > 0 || Math.abs(target - progress) > .001 || reveal !== revealTo) wake();
   }
   function wake() { if (!frame && !stopped && !document.hidden) frame = requestAnimationFrame(draw); }
   listen(document, "visibilitychange", () => { last = performance.now(); wake(); });

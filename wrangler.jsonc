@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   // Must match the Worker's name in the Cloudflare dashboard.
-  "name": "developer-sajjad",
+  "name": "developersajjad",
   "compatibility_date": "2026-12-01",
   "build": { "command": "npm run check:content && npm run build" },
   "assets": { "directory": "./out", "not_found_handling": "404-page" }

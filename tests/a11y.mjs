@@ -86,8 +86,34 @@ async function checkRest() {
   await context.close();
 }
 
+/** On a phone, only the button opens the door: dragging on the scene must not. It works again on return. */
+async function checkDoor() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 690 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  const session = await context.newCDPSession(page);
+  const touch = (type, x, y) => session.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  await page.goto(base);
+  await page.waitForSelector("[data-mode=world]", { timeout: 60000 });
+  await page.waitForTimeout(500);
+  await touch("touchStart", 195, 420);
+  for (let y = 390; y > 90; y -= 30) await touch("touchMove", 195, y);
+  await touch("touchEnd");
+  await page.waitForTimeout(800);
+  assert.equal(await page.evaluate(() => scrollY), 0, "dragging on the scene does not enter");
+  for (const visit of ["first", "second"]) {
+    const box = await page.locator(".hold").boundingBox();
+    await touch("touchStart", box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForFunction(() => scrollY > 300, null, { timeout: 45000 }).catch(() => assert.fail(`${visit} hold does not enter`));
+    await touch("touchEnd");
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForFunction(() => scrollY === 0 && !document.querySelector("#start[data-away]") && Number(document.querySelector(".hold").style.getPropertyValue("--p")) === 0, null, { timeout: 30000 });
+  }
+  await context.close();
+}
+
 try {
-  const plain = [], scenes = [checkKeyboard, checkRest];
+  const plain = [], scenes = [checkDoor, checkKeyboard, checkRest];
   for (const width of [320, 768, 1280]) {
     for (const path of ["/", "/en/"]) {
       plain.push(() => checkPage(path, width, false));
