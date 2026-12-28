@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+
+:root {
+  color-scheme: dark;
+  --background: #101333;
+  --card: #1b1f4a;
+  --foreground: #eceef8;
+  --muted-foreground: #a9afd0;
+  --primary: #a5b0f5;
+  --primary-foreground: #101333;
+  --input: #737aa8;
+  --border: #30366b;
+  --brass: #d9ae5f; /* decorative only: fails contrast on light */
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f5f6fa;
+  --card: #e7e9f2;
+  --foreground: #14173a;
+  --muted-foreground: #505573;
+  --primary: #2a2f7f;
+  --primary-foreground: #ffffff;
+  --input: #767c9c;
+  --border: #cbcfe0;
+  --brass: #c89b4a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-brass: var(--brass);
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-padding-top: 6rem; }
+  body { @apply bg-background text-foreground font-sans text-[1.0625rem] leading-[1.75]; }
+  h1, h2, h3 { @apply font-semibold text-balance; }
+  p { @apply text-pretty; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--primary); color: var(--primary-foreground); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Request trace: one pass down to the database and back, then it rests. */
+.trace-packet { stroke-dasharray: 0.07 2; stroke-dashoffset: 0.07; }
+.trace-node { background: var(--background); border: 2px solid var(--input); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace-packet { animation: packet 4.4s ease-in-out 0.5s both; }
+  .trace-node { animation: arrive 0.7s ease-out both; }
+}
+@keyframes packet {
+  0% { stroke-dashoffset: 0.07; }
+  50%, 56% { stroke-dashoffset: -0.93; }
+  100% { stroke-dashoffset: 0.07; }
+}
+@keyframes arrive {
+  40% { background: var(--brass); border-color: var(--brass); }
+}
