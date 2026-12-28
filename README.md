@@ -16,5 +16,10 @@ Without WebGL the same chapters show as a plain page. Slow devices lose resoluti
 
 ## Deploy
 
+Every push to `main` that passes the checks is published to GitHub Pages
+(repository Settings, Pages, Source: GitHub Actions).
+
+On your own server instead:
+
 Copy `.env.example` to `.env`, set the domain, then run `docker compose up -d --build`.
 The image refuses to build, and pages stay `noindex`, while `check:content` fails.
