@@ -6,7 +6,6 @@ import { ProjectDetails } from "@/components/project-details";
 import { Rich } from "@/components/rich";
 import { Button } from "@/components/ui/button";
 import { content, profile, projects, type Locale } from "@/lib/content";
-import { basePath } from "@/lib/site";
 import type { World } from "@/lib/world";
 
 export function Portfolio({ locale }: { locale: Locale }) {
@@ -41,7 +40,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
     if (mode === "world" && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
   }, [mode]);
 
-  const other = locale === "ar" ? { href: `${basePath}/en/`, lang: "en" } : { href: `${basePath}/`, lang: "ar" };
+  const other = locale === "ar" ? { href: "/en/", lang: "en" } : { href: "/", lang: "ar" };
   return (
     <div data-mode={mode} className="group">
       <a href={`#${projects[0].id}`} className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-20 focus:rounded-md focus:bg-foreground focus:px-4 focus:py-3 focus:text-background">

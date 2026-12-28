@@ -2,21 +2,21 @@ import type { Metadata, Viewport } from "next";
 
 import { content, missingContent, type Locale } from "@/lib/content";
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-/** Set when the site lives under a path, as on GitHub Pages; plain links need it. */
-export const basePath = new URL(siteUrl).pathname.replace(/\/$/, "");
+/** The public address. Without it, pages leave out canonical links and the sitemap is empty. */
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 
 export function pageMetadata(locale: Locale): Metadata {
   const t = content[locale];
-  const [arabic, english] = [`${siteUrl}/`, `${siteUrl}/en/`];
-  const url = locale === "ar" ? arabic : english;
+  const path = locale === "ar" ? "/" : "/en/";
   const ready = missingContent().length === 0;
   return {
-    metadataBase: new URL(siteUrl),
+    ...(siteUrl && {
+      metadataBase: new URL(siteUrl),
+      alternates: { canonical: path, languages: { ar: "/", en: "/en/", "x-default": "/" } },
+    }),
     title: t.title,
     description: t.description,
-    alternates: { canonical: url, languages: { ar: arabic, en: english, "x-default": arabic } },
-    openGraph: { type: "website", title: t.title, description: t.description, url, locale: locale === "ar" ? "ar_IQ" : "en_US" },
+    openGraph: { type: "website", title: t.title, description: t.description, ...(siteUrl && { url: path }), locale: locale === "ar" ? "ar_IQ" : "en_US" },
     robots: { index: ready, follow: ready },
   };
 }

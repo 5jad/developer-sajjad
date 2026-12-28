@@ -16,8 +16,8 @@ Without WebGL the same chapters show as a plain page. Slow devices lose resoluti
 
 ## Deploy
 
-Every push to `main` that passes the checks is published to GitHub Pages
-(repository Settings, Pages, Source: GitHub Actions).
+Cloudflare Pages: build command `npm run check:content && npm run build`, output folder `out`,
+and `NEXT_PUBLIC_SITE_URL` set to the public address. Headers are in `public/_headers`.
 
 On your own server instead:
 
