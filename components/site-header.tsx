@@ -24,7 +24,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         }
       }}
     >
-      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-1 px-5">
+      <div className="mx-auto flex min-h-[calc(4rem-1px)] max-w-6xl flex-wrap items-center gap-x-1 px-5">
         <a href="#top" className="me-auto inline-flex min-h-11 items-center text-xl font-semibold">{t.name}</a>
         <Button ref={menuButton} variant="ghost" size="icon" className="md:hidden" aria-label={t.menu} aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen(!open)}>
           {open ? <X aria-hidden /> : <Menu aria-hidden />}

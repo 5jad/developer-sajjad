@@ -18,4 +18,4 @@ export function pageMetadata(locale: Locale): Metadata {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#101333", colorScheme: "dark light" };
+export const viewport: Viewport = { themeColor: "#0a1730", colorScheme: "dark light" };

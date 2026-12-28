@@ -48,16 +48,12 @@ const ar = {
     cta: "راسلني على واتساب",
     secondary: "شاهد المشاريع",
   },
-  trace: {
-    title: "ماذا يحدث عندما يضغط زبونك على زر؟",
-    replay: "أعد إرسال الطلب",
-    nodes: [
-      { name: "Browser", text: "الزبون يضغط الزر ويخرج الطلب." },
-      { name: "Caddy", text: "يشفّر الاتصال ويوجّه الطلب." },
-      { name: "Django", text: "يتحقق من الصلاحية وينفّذ العمل." },
-      { name: "PostgreSQL", text: "تحفظ البيانات، ويعود الجواب." },
-    ],
-  },
+  layers: [
+    { name: "الواجهة", tech: "React / Flutter", text: "ما يراه زبونك وفريقك. ضغطة واحدة تبدأ منها كل العملية." },
+    { name: "البوابة", tech: "Caddy", text: "كل طلب يمر من هنا: اتصال مشفّر، وتوجيه إلى المكان الصحيح." },
+    { name: "العقل", tech: "Django", text: "قواعد عملك مكتوبة ككود: من يحق له ماذا، وكيف يُحسب كل شيء." },
+    { name: "الذاكرة", tech: "PostgreSQL", text: "بياناتك محفوظة ومترابطة، وكل ما فوقها يعتمد عليها." },
+  ],
   work: {
     title: "المشاريع",
     lead: "كل مشروع بأربعة أسئلة: ما المشكلة، كيف حُلّت، ما القرار التقني الأهم، وماذا تغيّر.",
@@ -127,16 +123,12 @@ const en: typeof ar = {
     cta: "Message me on WhatsApp",
     secondary: "See projects",
   },
-  trace: {
-    title: "What happens when your customer presses a button?",
-    replay: "Send the request again",
-    nodes: [
-      { name: "Browser", text: "Your customer presses the button and a request leaves." },
-      { name: "Caddy", text: "Encrypts the connection and routes the request." },
-      { name: "Django", text: "Checks permissions and does the work." },
-      { name: "PostgreSQL", text: "Stores the data, and the answer travels back." },
-    ],
-  },
+  layers: [
+    { name: "The interface", tech: "React / Flutter", text: "What your customers and team see. One press starts everything below." },
+    { name: "The gate", tech: "Caddy", text: "Every request passes here: encrypted, then sent to the right place." },
+    { name: "The mind", tech: "Django", text: "Your business rules as code: who can do what, and how everything adds up." },
+    { name: "The memory", tech: "PostgreSQL", text: "Your data, stored and connected. Everything above depends on it." },
+  ],
   work: {
     title: "Projects",
     lead: "Each project answers four questions: what was wrong, how it was solved, the key technical decision, and what changed.",

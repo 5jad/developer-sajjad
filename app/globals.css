@@ -6,29 +6,31 @@
 @import "@fontsource/ibm-plex-sans/500.css";
 @import "@fontsource/ibm-plex-sans/600.css";
 
-:root {
+:root,
+.cinema {
   color-scheme: dark;
-  --background: #101333;
-  --card: #1b1f4a;
-  --foreground: #eceef8;
-  --muted-foreground: #a9afd0;
-  --primary: #a5b0f5;
-  --primary-foreground: #101333;
-  --input: #737aa8;
-  --border: #30366b;
-  --brass: #d9ae5f; /* decorative only: fails contrast on light */
+  --background: #0a1730;
+  --card: #132649;
+  --foreground: #edf2fa;
+  --muted-foreground: #a3b3ce;
+  --primary: #e3bc72;
+  --primary-foreground: #0a1730;
+  --input: #6f86ad;
+  --border: #243a63;
+  --brass: #e3bc72; /* decorative only on light: fails contrast there */
+  --steel: #5f86c6; /* fills in drawings, never text */
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --background: #f5f6fa;
-  --card: #e7e9f2;
-  --foreground: #14173a;
-  --muted-foreground: #505573;
-  --primary: #2a2f7f;
+  --background: #f4f6fa;
+  --card: #e4e9f2;
+  --foreground: #0f1f3d;
+  --muted-foreground: #4a5a76;
+  --primary: #14315f;
   --primary-foreground: #ffffff;
-  --input: #767c9c;
-  --border: #cbcfe0;
+  --input: #70809c;
+  --border: #c8d1e0;
   --brass: #c89b4a;
 }
 
@@ -42,6 +44,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-brass: var(--brass);
+  --color-steel: var(--steel);
   --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
 
@@ -58,19 +61,23 @@
   html { scroll-behavior: smooth; }
 }
 
-/* Request trace: one pass down to the database and back, then it rests. */
-.trace-packet { stroke-dasharray: 0.07 2; stroke-dashoffset: 0.07; }
-.trace-node { background: var(--background); border: 2px solid var(--input); }
+/* The opening scene stays dark in both themes. */
+.cinema { background: var(--background); color: var(--foreground); }
+.stage-sky { background: radial-gradient(70% 80% at 28% 45%, #1f4684 0%, #122a55 45%, var(--background) 100%); }
+[dir="ltr"] .stage-sky { background: radial-gradient(70% 80% at 72% 45%, #1f4684 0%, #122a55 45%, var(--background) 100%); }
+/* Keeps text contrast above AA wherever the model passes behind it. */
+.stage-scrim { background: linear-gradient(to left, rgb(10 23 48 / 0.94) 25%, transparent 62%); }
+[dir="ltr"] .stage-scrim { background: linear-gradient(to right, rgb(10 23 48 / 0.94) 25%, transparent 62%); }
+@media (max-width: 767px) {
+  .stage-sky, [dir="ltr"] .stage-sky { background: radial-gradient(100% 50% at 50% 28%, #1f4684 0%, #122a55 50%, var(--background) 100%); }
+  .stage-scrim, [dir="ltr"] .stage-scrim { background: linear-gradient(to top, rgb(10 23 48 / 0.96) 56%, transparent 70%); }
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  .trace-packet { animation: packet 4.4s ease-in-out 0.5s both; }
-  .trace-node { animation: arrive 0.7s ease-out both; }
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
 }
-@keyframes packet {
-  0% { stroke-dashoffset: 0.07; }
-  50%, 56% { stroke-dashoffset: -0.93; }
-  100% { stroke-dashoffset: 0.07; }
-}
-@keyframes arrive {
-  40% { background: var(--brass); border-color: var(--brass); }
+@keyframes rise {
+  from { transform: translateY(4rem); }
 }
